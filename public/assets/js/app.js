@@ -2,7 +2,7 @@
 let currentPage = 1;
 let currentSearch = '';
 let currentMode = 'defecta'; // 'defecta' | 'riwayat'
-let currentSort = 'id'; // 'id' | 'permintaan_count'
+let currentSort = 'permintaan_count'; // default sort: Paling Banyak Dicari
 let sortDir = 'desc'; // 'asc' | 'desc'
 let totalPages = 1;
 let totalDefecta = 0;
@@ -170,8 +170,14 @@ function switchMode(mode) {
     if (currentMode === mode) return; // sudah di mode ini
     currentMode = mode;
     selectedIds.clear();
-    currentSort = 'id';
-    sortDir = 'desc';
+    // Default sort: Paling Banyak Dicari for defecta, id for riwayat
+    if (mode === 'defecta') {
+        currentSort = 'permintaan_count';
+        sortDir = 'desc';
+    } else {
+        currentSort = 'id';
+        sortDir = 'desc';
+    }
 
     const searchInputEl = document.getElementById('searchInput');
     if (searchInputEl) searchInputEl.value = '';
@@ -199,6 +205,12 @@ function switchMode(mode) {
     if (btnTambahEl) btnTambahEl.style.display = mode === 'defecta' ? '' : 'none';
     if (fabTambahEl) fabTambahEl.style.display = mode === 'defecta' ? '' : 'none';
 
+    // Sync sort dropdown
+    const sortSelectEl = document.getElementById('sortSelect');
+    if (sortSelectEl) {
+        sortSelectEl.value = currentSort + '_' + sortDir;
+    }
+
     // Muat data
     loadList(1, '');
 }
@@ -211,6 +223,9 @@ function toggleSort(field) {
         currentSort = field;
         sortDir = 'desc';
     }
+    // Sync dropdown
+    const sortSelectEl = document.getElementById('sortSelect');
+    if (sortSelectEl) sortSelectEl.value = currentSort + '_' + sortDir;
     loadList(1);
 }
 
@@ -222,16 +237,37 @@ function applySort(value) {
     loadList(1);
 }
 
+// ── SKELETON ROWS ───────────────────────────
+function renderSkeletonRows(count = 5) {
+    const tbody = document.getElementById('tableBody');
+    const mList = document.getElementById('mobileCardList');
+    if (!tbody || !mList) return;
+
+    const isRiwayat = currentMode === 'riwayat';
+    const colspan = isRiwayat ? 6 : 7;
+
+    const skeletonRow = `
+        <tr class="skeleton-row">
+            <td class="td-no"></td>
+            <td class="td-date"><div class="skeleton-loader"></div></td>
+            <td class="td-drug"><div class="skeleton-loader" style="width:60%"></div></td>
+            <td class="td-notes"><div class="skeleton-loader" style="width:40%"></div></td>
+            ${!isRiwayat ? '<td class="td-permintaan"><div class="skeleton-loader" style="width:30%"></div></td>' : ''}
+            <td class="td-staff"><div class="skeleton-loader" style="width:50%"></div></td>
+            <td class="td-actions"><div class="skeleton-loader" style="width:80px"></div></td>
+        </tr>`;
+
+    tbody.innerHTML = skeletonRow.repeat(count);
+    mList.innerHTML = `<div class="skeleton-card".repeat(count).join('')`;
+}
+
 // ── FETCH LIST ─────────────────────────────
 async function loadList(page = 1, search = currentSearch) {
     currentPage = page;
     currentSearch = search;
 
-    // Loading indicator
-    const tbody = document.getElementById('tableBody');
-    const mList = document.getElementById('mobileCardList');
-    if (tbody) tbody.innerHTML = `<tr class="loading-row"><td colspan="5"><span class="spinner"></span>Memuat data...</td></tr>`;
-    if (mList) mList.innerHTML = `<div style="text-align:center;padding:40px;opacity:.6;"><span class="spinner"></span></div>`;
+    // Loading indicator - skeleton rows
+    renderSkeletonRows(5);
 
     try {
         const url = `api.php?action=list&page=${page}&mode=${currentMode}&search=${encodeURIComponent(search)}&sort=${currentSort}&dir=${sortDir}`;
@@ -255,7 +291,10 @@ async function loadList(page = 1, search = currentSearch) {
         updateBulkBar();
 
     } catch (e) {
-        const errMsg = `<tr class="loading-row"><td colspan="5" style="color:var(--danger)">❌ Gagal memuat: ${e.message}</td></tr>`;
+        const tbody = document.getElementById('tableBody');
+        const mList = document.getElementById('mobileCardList');
+        const colspan = currentMode === 'riwayat' ? 6 : 7;
+        const errMsg = `<tr class="loading-row"><td colspan="${colspan}" style="color:var(--danger);text-align:center;padding:20px">❌ Gagal memuat: ${e.message}</td></tr>`;
         if (tbody) tbody.innerHTML = errMsg;
         if (mList) mList.innerHTML = `<div style="color:var(--danger);text-align:center;padding:20px;">❌ ${e.message}</div>`;
     }

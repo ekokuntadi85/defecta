@@ -548,6 +548,33 @@ body {
     margin-right: 8px;
 }
 
+/* ── SKELETON LOADERS ── */
+.skeleton-loader {
+    display: inline-block;
+    height: 14px;
+    background: linear-gradient(90deg, var(--border) 25%, var(--border-light) 50%, var(--border) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.2s ease-in-out infinite;
+    border-radius: 4px;
+}
+
+.skeleton-row {
+    animation: none;
+}
+
+.skeleton-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    animation: skeleton-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
 /* ── MOBILE CARD VIEW ── */
 .mobile-card-list {
     display: none;
