@@ -38,7 +38,7 @@ html {
 }
 
 body {
-    font-family: 'Inter', sans-serif;
+    font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
@@ -688,7 +688,7 @@ body {
     border: none;
     cursor: pointer;
     z-index: calc(var(--z-nav) - 100);
-    transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), opacity .2s;
+    transition: transform .2s cubic-bezier(.25, .46, .45, .94), opacity .2s;
 }
 
 .fab:hover {
@@ -965,11 +965,11 @@ body {
 }
 
 .toast.toast-success {
-    border-left: 3px solid var(--success);
+    border-left: 2px solid rgba(34, 197, 94, .3);
 }
 
 .toast.toast-error {
-    border-left: 3px solid var(--danger);
+    border-left: 2px solid rgba(239, 68, 68, .3);
 }
 
 .toast .toast-ico {
@@ -1091,7 +1091,7 @@ body {
     gap: 14px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, .5);
     z-index: var(--z-bulk);
-    transition: bottom .3s cubic-bezier(.34, 1.56, .64, 1);
+    transition: bottom .3s cubic-bezier(.25, .46, .45, .94);
     white-space: nowrap;
 }
 
