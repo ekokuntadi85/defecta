@@ -405,7 +405,9 @@ function renderPagination(page, pages, total) {
 // ── INCREMENT PERMINTAAN ────────────────────
 async function incrementPermintaan(id, namaObat, btn) {
     btn.disabled = true;
-    btn.textContent = '...';
+    const btnSpan = btn.querySelector('span');
+    const originalHTML = btn.innerHTML;
+    if (btnSpan) btnSpan.textContent = '...';
     
     try {
         const fd = new FormData();
@@ -423,7 +425,7 @@ async function incrementPermintaan(id, namaObat, btn) {
         // Update counter in UI
         const row = document.getElementById('row-' + id);
         if (row) {
-            const countCell = row.cells[5]; // permintaan_count column
+            const countCell = row.cells[4]; // permintaan_count column (index 4)
             if (countCell) countCell.textContent = json.permintaan_count;
         }
         
@@ -436,7 +438,7 @@ async function incrementPermintaan(id, namaObat, btn) {
         showToast('❌ Gagal: ' + e.message, 'error');
     } finally {
         btn.disabled = false;
-        btn.textContent = '➕';
+        btn.innerHTML = originalHTML;
     }
 }
 
